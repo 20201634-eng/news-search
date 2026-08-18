@@ -1,6 +1,6 @@
 import type { NewsArticle, NewsSearchResponse, SortOption } from "./types";
 
-const NAVER_NEWS_ENDPOINT = "https://openapi.naver.com/v1/search/news.json";
+const NAVER_NEWS_ENDPOINT = "https://naverapihub.apigw.ntruss.com/search/v1/news";
 
 export class NaverApiError extends Error {
   status: number;
@@ -75,12 +75,12 @@ export async function searchNews(params: {
   start?: number;
   display?: number;
 }): Promise<NewsSearchResponse> {
-  const clientId = process.env.NAVER_CLIENT_ID;
-  const clientSecret = process.env.NAVER_CLIENT_SECRET;
+  const apiKeyId = process.env.NCP_APIGW_API_KEY_ID;
+  const apiKey = process.env.NCP_APIGW_API_KEY;
 
-  if (!clientId || !clientSecret) {
+  if (!apiKeyId || !apiKey) {
     console.error(
-      "NAVER_CLIENT_ID / NAVER_CLIENT_SECRET 환경변수가 설정되지 않았습니다.",
+      "NCP_APIGW_API_KEY_ID / NCP_APIGW_API_KEY 환경변수가 설정되지 않았습니다.",
     );
     throw new NaverApiError("서버 설정 오류", 500);
   }
@@ -90,13 +90,14 @@ export async function searchNews(params: {
   url.searchParams.set("sort", params.sort);
   url.searchParams.set("start", String(params.start ?? 1));
   url.searchParams.set("display", String(params.display ?? 30));
+  url.searchParams.set("format", "json");
 
   let response: Response;
   try {
     response = await fetch(url, {
       headers: {
-        "X-Naver-Client-Id": clientId,
-        "X-Naver-Client-Secret": clientSecret,
+        "X-NCP-APIGW-API-KEY-ID": apiKeyId,
+        "X-NCP-APIGW-API-KEY": apiKey,
       },
       cache: "no-store",
     });
